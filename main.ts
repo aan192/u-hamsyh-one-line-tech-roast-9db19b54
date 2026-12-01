@@ -1,16 +1,26 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-const text = "My AI assistant cited three sources for its answer. All three were me, and I was wrong.";
+const ROAST_LINE = "My AI assistant cited three sources for its answer. All three were me, and I was wrong.";
 
-if (!text || text.length !== 87) {
-    throw new Error('Invalid roast length');
+function publishRoast(line: string): string {
+    if (!line || line.length > 160) {
+        throw new Error("Invalid roast length or content");
+    }
+    const outDir = path.resolve("/output");
+    if (!fs.existsSync(outDir)) {
+        fs.mkdirSync(outDir, { recursive: true });
+    }
+    const targetPath = path.join(outDir, "entry.txt");
+    fs.writeFileSync(targetPath, line, "utf8");
+    
+    const readBack = fs.readFileSync(targetPath, "utf8");
+    if (readBack.length !== 87) {
+        throw new Error(`Verification failed: length is ${readBack.length}, expected 87`);
+    }
+    console.log(`Verified output file character count: ${readBack.length}`);
+    return readBack;
 }
 
-const outputDir = '/output';
-if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
-}
-
-fs.writeFileSync(path.join(outputDir, 'entry.txt'), text, 'utf8');
-console.log(text);
+const published = publishRoast(ROAST_LINE);
+console.log(published);
